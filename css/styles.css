@@ -1,0 +1,196 @@
+/*
+    ----------------------------------------------
+    ----------  /udemy.antonydev.tech/  ----------
+    ----------  /curso-ia-web-local/  ------------
+    ----------  /05-modelo-translate/  -----------
+    ----------  /css/styles.css  -----------------
+    ----------------------------------------------
+*/
+
+:root {
+    --bg-color: #1e1e2f;
+    --color: #f5f5f5;
+    --primary: #f0932b;
+    --text-color-header: #264653;
+    --bg-container: #fff;
+}
+
+html {
+    font-size: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-size: 1.6rem;
+    ;
+    margin: 0;
+    padding: 1rem;
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5rem;
+    min-height: 100dvh;
+}
+
+@media(min-width: 768px) {
+
+    body {
+        padding: 3rem;
+    }
+}
+
+.header {
+    width: 100%;
+    max-width: 75rem;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    font-size: 1.6rem;
+    color: var(--primary);
+    background-color: var(--bg-container);
+    text-align: center;
+    border-radius: 10px;
+    box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.08);
+}
+
+.header__logo {
+    height: 6rem;
+    margin-right: 1rem;
+}
+
+.main {
+    font-size: 1.6rem;
+    width: 100%;
+    max-width: 750px;
+    padding: 1rem;
+    background-color: var(--bg-container);
+    border-radius: 5px;
+    box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.08);
+}
+
+@media(min-width: 768px) {
+
+    .main {
+        padding: 3rem;
+    }
+}
+
+.main__header {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 2.5rem;
+    padding: 2rem;
+    text-align: center;
+    color: var(--primary);
+    background-color: var(--bg-color);
+    border-radius: 7px;
+    box-shadow: 2px 2px 10px rgba(236, 230, 230, 0.1);
+}
+
+@media(min-width: 768px) {
+
+    .main__header {
+        font-size: 3rem;
+    }
+}
+
+textarea {
+    width: 100%;
+    height: 12rem;
+    margin-top: 3rem;
+    padding: 2rem;
+    font-size: 1.6rem;
+    background-color: #2b2b3c;
+    border-radius: 7px;
+    color: white;
+    resize: vertical;
+    box-shadow: inset 0 0 10px var(--primary);
+}
+
+textarea::placeholder {
+    color: var(--color);
+}
+
+.main__selectors {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+.selectors__item {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+@media(min-width: 768px) {
+
+    .main__selectors {
+        display: flex;
+        flex-direction: row;
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .selectors__item {
+        flex: 1;
+    }
+}
+
+select {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.6rem;
+    border: 2px solid #444;
+    border-radius: 7px;
+    background-color: #2b2b3c;
+    color: var(--color)
+}
+
+button {
+    display: block;
+    width: 100%;
+    margin: 3rem auto;
+    padding: 1.5rem 2rem;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--color);
+    background-color: var(--primary);
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 300ms ease-in-out, transform 100ms ease;
+}
+
+@media(min-width: 768px) {
+
+    button {
+        width: 20rem;
+    }
+}
+
+button:hover {
+    background-color: #c4771e;
+}
+
+#output {
+    min-height: 12rem;
+    margin-top: 3rem;
+    padding: 2rem;
+    color: var(--color);
+    background-color: var(--bg-color);
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    box-shadow: inset 0 0 10px var(--primary);
+}
