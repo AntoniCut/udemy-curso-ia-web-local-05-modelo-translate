@@ -7,51 +7,74 @@
     ----------------------------------------------
 */
 
-
+//@ts-check
 
 (() => {
 
-
-
     /**
-     * @type {Translator}  Instancia del traductor
+     * Referencia al modelo Translator disponible en window.
+     * @type {typeof Translator | undefined}
+     */
+    // @ts-ignore
+    const Translator = window.Translator;
+
+    /** 
+     * Instancia activa del traductor. 
+     * @type {any | undefined}
      */
     let translator;
 
-    /**
-     * @type {HTMLButtonElement}  Botón para traducir el texto
+    /** 
+     * Botón para traducir el texto. 
+     * @type {HTMLButtonElement | null} 
      */
     const translateBtn = document.querySelector('#translate');
 
-    /**
-     * @type {HTMLSectionElement}  Elemento donde se mostrará el resultado de la traducción
+
+    // @ts-ignore
+    /** 
+     * Elemento {HTMLSectionElement} donde se mostrará el resultado de la traducción. 
+     * @type {HTMLElement|null} 
      */
+    
     const output = document.querySelector('#output');
 
-
+    //  -----  Validar elementos del DOM  -----
+    if (!translateBtn || !output) {
+        throw new Error('❌ Faltan elementos en el DOM (verifica #translate y #output)');
+    }
 
     //  ------------------------------------------------
     //  -----  Evento click del botón de traducir  -----
     //  ------------------------------------------------
-
     translateBtn.addEventListener('click', async () => {
 
 
         /**
-         * @type {string}
-         * @description Texto a traducir
+         * Área de texto donde el usuario ingresa el texto a traducir.
+         * @type {HTMLTextAreaElement | null}
          */
-        const text = document.querySelector('#textInput').value.trim();
+        const textInput = document.querySelector('#textInput');
+
+
+         /**
+         * Lenguaje de origen seleccionado por el usuario.
+         * @type {HTMLSelectElement | null}
+         */
+        const sourceLangElem = document.querySelector('#sourceLang');
+
 
         /**
-         * @type {string}  Lenguaje de origen
+         * Lenguaje de destino seleccionado por el usuario.
+         * @type {HTMLSelectElement | null}
          */
-        const sourceLang = document.querySelector('#sourceLang').value;
+        const targetLangElem = document.querySelector('#targetLang');
 
-        /**
-         * @type {string}  Lenguaje de destino
-         */
-        const targetLang = document.querySelector('#targetLang').value;
+
+        //  -----  Obtener valores de entrada  -----
+        const text = textInput?.value.trim();
+        const sourceLang = sourceLangElem?.value;
+        const targetLang = targetLangElem?.value;
 
 
         //  -----  Validar entradas  -----
@@ -60,58 +83,62 @@
             return;
         }
 
-
-        //  -----  Verificar que los idiomas sean diferentes  -----
         if (sourceLang === targetLang) {
-            output.textContent = 'Elige 2 idiomas diferentes para traducir.';
-        }
-
-
-        //  -----  Verificar soporte del API de Traducciones  -----
-        if (!('Translator' in self)) {
-            output.textContent = '⚠️ - Tu navegador no soporta el API de Traducciones...';
+            output.textContent = '⚠️ Elige dos idiomas diferentes para traducir.';
             return;
         }
 
+        //  -----  Verificar soporte del API de Traducciones  -----
+        if (!Translator) {
+            output.textContent = '⚠️ Tu navegador no soporta el API de Traducciones locales.';
+            return;
+        }
 
-        //  ---------------------------------------------------------------
-        //  -----  Crear instancia del traductor y traducir el texto  -----
-        //  ---------------------------------------------------------------
+        //  -----  Mostrar estado inicial -----
+        output.textContent = '🔍 Comprobando disponibilidad del traductor...';
 
         try {
 
-            //  -----  comprobar disponibilidad y crear objeto del translator  -----
-            if (!translator || translator.sourceLanguage !== sourceLang || translator.targetLanguage !== targetLang) {
+            //  ---------------------------------------------------------------
+            //  -----  Crear o reutilizar la instancia del traductor  -----
+            //  ---------------------------------------------------------------
+            if (
+                !translator ||
+                translator.sourceLanguage !== sourceLang ||
+                translator.targetLanguage !== targetLang
+            ) {
 
                 /**
-                 * @type {string}  Estado de disponibilidad del traductor.
+                 * Estado de disponibilidad del modelo de traducción.
+                 * @type {"available" | "unavailable" | "downloadable"}
                  */
                 const disponible = await Translator.availability({
-                    
                     sourceLanguage: sourceLang,
-                    targetLanguage: targetLang
-
+                    targetLanguage: targetLang,
                 });
 
-
                 if (disponible === "unavailable") {
-
-                    output.textContent = '⚠️ - Lo siento, El traductor no está disponible para los idiomas seleccionados.';
+                    output.textContent = '⚠️ El traductor no está disponible para los idiomas seleccionados.';
                     return;
                 }
 
+                //  -----  Crear la instancia del traductor  -----
                 translator = await Translator.create({
                     
                     sourceLanguage: sourceLang,
                     targetLanguage: targetLang,
 
+                    /**
+                     * Monitorea el progreso de descarga del modelo local.
+                     * @param {{ addEventListener: (event: string, callback: (e: ProgressEvent) => void) => void }} m
+                     */
                     monitor(m) {
-
-                        m.addEventListener('downloadprogress', e => {
-
-                            const percent = Math.round((e.loaded / e.total) * 100);
-                            output.textContent = `⏳ Descargando modelo de IA Local ${percent}%`;
-
+                        
+                        m.addEventListener('downloadprogress', (e) => {
+                            if (e.lengthComputable) {
+                                const percent = Math.round((e.loaded / e.total) * 100);
+                                output.textContent = `⏳ Descargando modelo de IA Local ${percent}%`;
+                            }
                         });
                     }
 
@@ -121,52 +148,45 @@
                 //  -----  Esperar a que el traductor esté listo  -----
                 if (translator.ready)
                     await translator.ready;
-
             }
 
 
-            //  -----  Generar el contenido  -----
+            //  ------------------------------------------------
+            //  -----  Traducir el texto ingresado  -----
+            //  ------------------------------------------------
             output.textContent = '🕰️ Traduciendo';
 
 
-            //  -----  Crear animación con puntos (...)  -----
+            //  -----  Animación de puntos mientras se traduce  -----
+
             let dots = 0;
+
+            /** 
+             * Intervalo de animación de puntos (...) mientras se traduce.
+             * @type {ReturnType<typeof setInterval>} 
+             */
             
-            /**
-             * @type {number} Intervalo para la animación de puntos             
-             * */
             const blinkInterval = setInterval(() => {
                 dots = (dots + 1) % 4; // 0 → 1 → 2 → 3 → 0
                 output.textContent = '🕰️ Traduciendo' + '.'.repeat(dots);
             }, 500);
 
-
-            //  -----  Traducir el texto  -----
-            /**
-             * @type {string} Texto traducido
+            /**  
+             * Texto traducido resultante.  
+             * @type {string}  
              */
             const translated = await translator.translate(text);
-            
+
+            //  -----  Detener animación y mostrar resultado -----
+            clearInterval(blinkInterval);
             output.textContent = translated;
 
 
-            //  -----  Detener animación cuando termina  -----
-            clearInterval(blinkInterval);
-
+        } catch (error) {
+            output.textContent = '⚠️ Error al traducir el texto.';
+            console.error('❌ Error al traducir:', error);
         }
-
-
-        catch (error) {
-
-            output.textContent = ' ⚠️ - Error al traducir el texto.';
-            console.error('Error al traducir:', error);
-            return;
-
-        }
-
 
     });
-
-
 
 })();
