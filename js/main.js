@@ -13,21 +13,18 @@
 
 
 
-    /**     
-     * @type {object}
-     * @description Instancia del traductor
+    /**
+     * @type {Translator}  Instancia del traductor
      */
     let translator;
 
     /**
-     * @type {HTMLButtonElement}
-     * @description Botón para traducir el texto
+     * @type {HTMLButtonElement}  Botón para traducir el texto
      */
     const translateBtn = document.querySelector('#translate');
 
     /**
-     * @type {HTMLSectionElement}
-     * @description Elemento donde se mostrará el resultado de la traducción
+     * @type {HTMLSectionElement}  Elemento donde se mostrará el resultado de la traducción
      */
     const output = document.querySelector('#output');
 
@@ -47,14 +44,12 @@
         const text = document.querySelector('#textInput').value.trim();
 
         /**
-         * @type {string}
-         * @description Lenguaje de origen
+         * @type {string}  Lenguaje de origen
          */
         const sourceLang = document.querySelector('#sourceLang').value;
 
         /**
-         * @type {string}
-         * @description Lenguaje de destino
+         * @type {string}  Lenguaje de destino
          */
         const targetLang = document.querySelector('#targetLang').value;
 
@@ -89,8 +84,7 @@
             if (!translator || translator.sourceLanguage !== sourceLang || translator.targetLanguage !== targetLang) {
 
                 /**
-                 * @type {string} 
-                 * @description Estado de disponibilidad del traductor.
+                 * @type {string}  Estado de disponibilidad del traductor.
                  */
                 const disponible = await Translator.availability({
                     
@@ -137,6 +131,10 @@
 
             //  -----  Crear animación con puntos (...)  -----
             let dots = 0;
+            
+            /**
+             * @type {number} Intervalo para la animación de puntos             
+             * */
             const blinkInterval = setInterval(() => {
                 dots = (dots + 1) % 4; // 0 → 1 → 2 → 3 → 0
                 output.textContent = '🕰️ Traduciendo' + '.'.repeat(dots);
@@ -145,8 +143,7 @@
 
             //  -----  Traducir el texto  -----
             /**
-             * @type {string}
-             * @description Texto traducido
+             * @type {string} Texto traducido
              */
             const translated = await translator.translate(text);
             
